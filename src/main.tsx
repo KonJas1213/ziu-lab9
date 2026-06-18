@@ -4,6 +4,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
+import { initAnalytics } from './analytics/plausible';
 import { ToastProvider } from './context/ToastContext';
 import { FavoritesProvider } from './hooks/useFavorites';
 import './index.css';
@@ -37,6 +38,8 @@ async function enableMocking() {
 }
 
 function renderApp() {
+  initAnalytics();
+
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
       <QueryClientProvider client={queryClient}>

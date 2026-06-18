@@ -1,5 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
+import {
+  trackSearchAbandon,
+  trackSearchSubmit,
+} from '../analytics/track';
 import { CharacterWarmup } from '../components/CharacterWarmup';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorBanner } from '../components/ErrorBanner';
@@ -17,6 +21,7 @@ export function HomePage() {
   const [selectedMovieId, setSelectedMovieId] = useState<number | null>(null);
   const [useInfiniteScroll, setUseInfiniteScroll] = useState(false);
   const debouncedQuery = useDebounce(query, 300);
+  const lastSubmittedQuery = useRef('');
   const { favorites } = useFavorites();
   const {
     data,
@@ -42,6 +47,21 @@ export function HomePage() {
   const handleQueryChange = (value: string) => {
     setQuery(value);
     setPage(1);
+  };
+
+  useEffect(() => {
+    const trimmed = debouncedQuery.trim();
+    if (trimmed.length >= 2 && trimmed !== lastSubmittedQuery.current) {
+      trackSearchSubmit(trimmed.length);
+      lastSubmittedQuery.current = trimmed;
+    }
+  }, [debouncedQuery]);
+
+  const handleSearchBlur = () => {
+    const trimmed = query.trim();
+    if (trimmed.length > 0 && trimmed.length < 2) {
+      trackSearchAbandon(trimmed.length);
+    }
   };
 
   return (
@@ -79,7 +99,8 @@ export function HomePage() {
                 type="search"
                 value={query}
                 onChange={(event) => handleQueryChange(event.target.value)}
-                placeholder="Szukaj filmu..."
+                onBlur={handleSearchBlur}
+                placeholder="Szukaj filmu... (min. 2 znaki)"
                 aria-label="Szukaj filmu"
               />
             </label>

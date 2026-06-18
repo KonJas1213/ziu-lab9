@@ -20,6 +20,9 @@ export function Navbar() {
             <span className="nav-badge">{favorites.length}</span>
           ) : null}
         </NavLink>
+        <NavLink to="/analiza" className={navLinkClass}>
+          Analiza LAB12
+        </NavLink>
       </div>
     </nav>
   );

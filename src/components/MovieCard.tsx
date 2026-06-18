@@ -1,4 +1,8 @@
 import { useCallback, useState } from 'react';
+import {
+  trackCtaClick,
+  trackFavoriteSubmit,
+} from '../analytics/track';
 import { useToast } from '../context/ToastContext';
 import { useFavorites } from '../hooks/useFavorites';
 import type { Movie } from '../hooks/useFetchMovies';
@@ -20,11 +24,19 @@ export function MovieCard({ movie, onOpenDetails }: MovieCardProps) {
 
   const displayedFavorite = optimisticFavorite ?? isFavorite(movie.id);
 
+  const handleOpenDetails = useCallback(() => {
+    trackCtaClick('movie_card');
+    onOpenDetails(movie.id);
+  }, [movie.id, onOpenDetails]);
+
   const handleToggleFavorite = useCallback(async () => {
     setOptimisticFavorite(!displayedFavorite);
 
     try {
       const added = await toggleFavorite(movie);
+      if (added) {
+        trackFavoriteSubmit(movie.id);
+      }
       addToast(
         added
           ? `Dodano „${movie.title}” do ulubionych`
@@ -40,7 +52,7 @@ export function MovieCard({ movie, onOpenDetails }: MovieCardProps) {
     <article className="movie-card card">
       <button
         className="poster-btn"
-        onClick={() => onOpenDetails(movie.id)}
+        onClick={handleOpenDetails}
         aria-label={`Pokaż szczegóły filmu ${movie.title}`}
       >
         <img
@@ -64,7 +76,7 @@ export function MovieCard({ movie, onOpenDetails }: MovieCardProps) {
         </div>
 
         <div className="movie-card-actions">
-          <button className="secondary-btn" onClick={() => onOpenDetails(movie.id)}>
+          <button className="secondary-btn" onClick={handleOpenDetails}>
             Szczegóły
           </button>
           <button
