@@ -1,6 +1,8 @@
 import { useCallback, useState } from 'react';
+import { useToast } from '../context/ToastContext';
 import { useFavorites } from '../hooks/useFavorites';
 import type { Movie } from '../hooks/useFetchMovies';
+import './MovieCard.css';
 
 const IMAGE_BASE_URL = 'https://image.tmdb.org/t/p/w500';
 
@@ -11,6 +13,7 @@ interface MovieCardProps {
 
 export function MovieCard({ movie, onOpenDetails }: MovieCardProps) {
   const { isFavorite, toggleFavorite } = useFavorites();
+  const { addToast } = useToast();
   const [optimisticFavorite, setOptimisticFavorite] = useState<boolean | null>(
     null,
   );
@@ -21,14 +24,20 @@ export function MovieCard({ movie, onOpenDetails }: MovieCardProps) {
     setOptimisticFavorite(!displayedFavorite);
 
     try {
-      await toggleFavorite(movie);
+      const added = await toggleFavorite(movie);
+      addToast(
+        added
+          ? `Dodano „${movie.title}” do ulubionych`
+          : `Usunięto „${movie.title}” z ulubionych`,
+        added ? 'success' : 'info',
+      );
     } finally {
       setOptimisticFavorite(null);
     }
-  }, [displayedFavorite, movie, toggleFavorite]);
+  }, [addToast, displayedFavorite, movie, toggleFavorite]);
 
   return (
-    <article className="movie-card">
+    <article className="movie-card card">
       <button
         className="poster-btn"
         onClick={() => onOpenDetails(movie.id)}

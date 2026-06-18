@@ -1,0 +1,32 @@
+.card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  will-change: transform;
+}
+
+.card:hover {
+  transform: scale(1.03) translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 67, 255, 0.15);
+}
+
+.card:focus-within {
+  outline: 2px solid #0043ff;
+  outline-offset: 2px;
+}
+
+.card .secondary-btn:focus-visible,
+.card .fav-btn:focus-visible,
+.card .poster-btn:focus-visible {
+  outline: 2px solid #0043ff;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    will-change: auto;
+    transition: box-shadow 0.2s ease;
+  }
+
+  .card:hover {
+    transform: none;
+  }
+}

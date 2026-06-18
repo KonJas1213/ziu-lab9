@@ -1,38 +1,60 @@
+import { motion, useReducedMotion } from 'framer-motion';
+import {
+  modalBackdropVariants,
+  modalCardVariants,
+  pageVariantsReduced,
+} from '../constants/animations';
 import { useMovieDetails } from '../hooks/useMovieDetails';
 import { ErrorBanner } from './ErrorBanner';
 
 const IMAGE_BASE_URL = 'https://image.tmdb.org/t/p/original';
 
 interface MovieModalProps {
-  movieId: number | null;
+  movieId: number;
   onClose: () => void;
 }
 
 export function MovieModal({ movieId, onClose }: MovieModalProps) {
   const { data, isLoading, isError, error, refetch } = useMovieDetails(movieId);
-
-  if (movieId === null) {
-    return null;
-  }
+  const shouldReduce = useReducedMotion();
+  const cardVariants = shouldReduce ? pageVariantsReduced : modalCardVariants;
 
   return (
-    <div className="modal-backdrop" onClick={onClose} role="presentation">
-      <div
+    <motion.div
+      className="modal-backdrop"
+      onClick={onClose}
+      role="presentation"
+      variants={modalBackdropVariants}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+    >
+      <motion.div
         className="modal-card"
         role="dialog"
         aria-modal="true"
         aria-labelledby="movie-modal-title"
         onClick={(event) => event.stopPropagation()}
+        variants={cardVariants}
+        initial="initial"
+        animate="animate"
+        exit="exit"
       >
-        <button className="icon-btn modal-close" onClick={onClose} aria-label="Zamknij modal">
+        <button
+          className="icon-btn modal-close"
+          onClick={onClose}
+          aria-label="Zamknij modal"
+        >
           ✕
         </button>
 
-        {isLoading ? <p>Ładowanie szczegółów filmu...</p> : null}
+        {isLoading ? <p className="modal-loading">Ładowanie szczegółów filmu...</p> : null}
 
         {isError ? (
           <ErrorBanner
-            message={error instanceof Error ? error.message : 'Wystąpił nieznany błąd.'}
+            message={
+              error instanceof Error ? error.message : 'Wystąpił nieznany błąd.'
+            }
             onRetry={() => void refetch()}
           />
         ) : null}
@@ -44,7 +66,7 @@ export function MovieModal({ movieId, onClose }: MovieModalProps) {
               src={
                 data.backdrop_path
                   ? `${IMAGE_BASE_URL}${data.backdrop_path}`
-                  : 'https://placehold.co/900x506/111827/f8fafc?text=Brak+tla'
+                  : 'https://placehold.co/900x506/111827/f8fafc?text=Brak+t%C5%82a'
               }
               alt={data.title}
             />
@@ -65,7 +87,7 @@ export function MovieModal({ movieId, onClose }: MovieModalProps) {
             </div>
           </div>
         ) : null}
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }

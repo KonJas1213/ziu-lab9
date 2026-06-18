@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useInfiniteMovies } from '../hooks/useInfiniteMovies';
 import { EmptyState } from './EmptyState';
 import { ErrorBanner } from './ErrorBanner';
-import { MovieCard } from './MovieCard';
+import { MovieList } from './MovieList';
 import { SkeletonCard } from './SkeletonCard';
 
 interface InfiniteMovieListProps {
@@ -70,24 +70,22 @@ export function InfiniteMovieList({
   if (!movies.length) {
     return (
       <EmptyState
-        title="Brak wynikow"
-        description="Infinite scroll nie znalazl filmow dla tego zapytania."
+        title="Brak wyników"
+        description="Nieskończone przewijanie nie znalazło filmów dla tego zapytania."
       />
     );
   }
 
   return (
     <>
-      <div className="movie-grid">
-        {movies.map((movie) => (
-          <MovieCard key={movie.id} movie={movie} onOpenDetails={onOpenDetails} />
-        ))}
-        {isFetchingNextPage
-          ? Array.from({ length: 4 }).map((_, index) => (
-              <SkeletonCard key={`next-${index}`} />
-            ))
-          : null}
-      </div>
+      <MovieList movies={movies} onOpenDetails={onOpenDetails} />
+      {isFetchingNextPage ? (
+        <div className="movie-grid movie-grid-next">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <SkeletonCard key={`next-${index}`} />
+          ))}
+        </div>
+      ) : null}
       <div ref={sentinelRef} className="sentinel" />
     </>
   );

@@ -24,7 +24,8 @@ function loadFavorites(): Movie[] {
 interface FavoritesContextValue {
   favorites: Movie[];
   isFavorite: (id: number) => boolean;
-  toggleFavorite: (movie: Movie) => Promise<void>;
+  toggleFavorite: (movie: Movie) => Promise<boolean>;
+  reorderFavorites: (next: Movie[]) => void;
 }
 
 const FavoritesContext = createContext<FavoritesContextValue | null>(null);
@@ -46,19 +47,29 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
     [favoriteIds],
   );
 
+  const reorderFavorites = useCallback((next: Movie[]) => {
+    setFavorites(next);
+  }, []);
+
   const toggleFavorite = useCallback(async (movie: Movie) => {
+    let added = false;
+
     setFavorites((current) => {
       if (current.some((item) => item.id === movie.id)) {
+        added = false;
         return current.filter((item) => item.id !== movie.id);
       }
 
+      added = true;
       return [...current, movie];
     });
+
+    return added;
   }, []);
 
   const value = useMemo(
-    () => ({ favorites, isFavorite, toggleFavorite }),
-    [favorites, isFavorite, toggleFavorite],
+    () => ({ favorites, isFavorite, toggleFavorite, reorderFavorites }),
+    [favorites, isFavorite, toggleFavorite, reorderFavorites],
   );
 
   return createElement(FavoritesContext.Provider, { value }, children);
